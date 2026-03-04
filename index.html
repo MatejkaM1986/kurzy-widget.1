@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kurzy & Crypto</title>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: #060504;
+      font-family: 'Exo 2', sans-serif;
+    }
+    .widget {
+      background: #0e0c08;
+      border: 1px solid #2a2010;
+      border-radius: 24px;
+      padding: 2rem 2.5rem;
+      width: 340px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 80px rgba(201,168,76,0.03);
+    }
+    .top-line {
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, #c9a84c, #f0d060, #c9a84c, transparent);
+    }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.8rem;
+    }
+    .header-title {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.22em;
+      color: #6a5a28; text-transform: uppercase;
+    }
+    .live {
+      display: flex; align-items: center; gap: 0.4rem;
+      font-size: 0.63rem; color: #c9a84c; letter-spacing: 0.1em;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #c9a84c;
+      animation: pulse 2s infinite;
+    }
+    .label {
+      font-size: 0.6rem; color: #8a7840; letter-spacing: 0.15em;
+      text-transform: uppercase; margin-bottom: 0.3rem;
+    }
+    .rate-row {
+      display: flex; align-items: baseline; gap: 0.5rem;
+      margin-bottom: 1.4rem;
+    }
+    .rate-num {
+      font-size: 3rem; font-weight: 700; color: #f0e8c0;
+      letter-spacing: -0.02em; line-height: 1;
+    }
+    .rate-unit {
+      font-size: 1rem; color: #6a5a28; font-weight: 300;
+    }
+    .btc-num {
+      font-size: 2.2rem; font-weight: 700; color: #f7b84a;
+      letter-spacing: -0.02em; line-height: 1;
+    }
+    .btc-unit { font-size: 0.88rem; color: #7a5020; font-weight: 300; }
+    .btc-sub { font-size: 0.63rem; color: #8a7840; margin-top: 0.2rem; margin-bottom: 1.4rem; }
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #2a2010, transparent);
+      margin: 0 0 1.4rem;
+    }
+    .btc-label {
+      display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;
+    }
+    .btc-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #f7931a;
+      animation: btcpulse 2s infinite;
+    }
+    .btc-label-text {
+      font-size: 0.6rem; color: #7a5020; letter-spacing: 0.18em;
+      text-transform: uppercase; font-weight: 700;
+    }
+    .updated {
+      text-align: center; font-size: 0.58rem; color: #2a2010;
+      margin-bottom: 1rem; letter-spacing: 0.08em;
+    }
+    .updated span { color: #4a3a18; }
+    .refresh-btn {
+      width: 100%; background: rgba(201,168,76,0.06);
+      border: 1px solid rgba(201,168,76,0.2); color: #c9a84c;
+      font-family: 'Exo 2', sans-serif; font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 0.65rem; border-radius: 10px; cursor: pointer; transition: all 0.2s;
+    }
+    .refresh-btn:hover { background: rgba(201,168,76,0.12); border-color: rgba(201,168,76,0.4); }
+    .loading { text-align: center; padding: 2rem 0; }
+    .spinner {
+      width: 28px; height: 28px; border: 2px solid #2a2010;
+      border-top-color: #c9a84c; border-radius: 50%;
+      margin: 0 auto 0.8rem; animation: spin 0.8s linear infinite;
+    }
+    .loading-text { color: #3a3015; font-size: 0.72rem; letter-spacing: 0.1em; }
+    .error { color: #cc5544; font-size: 0.82rem; padding: 2rem 0; text-align: center; }
+
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(201,168,76,0.5); } 50% { box-shadow: 0 0 0 6px rgba(201,168,76,0); } }
+    @keyframes btcpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(247,147,26,0.5); } 50% { box-shadow: 0 0 0 6px rgba(247,147,26,0); } }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div class="widget">
+  <div class="top-line"></div>
+
+  <div class="header">
+    <div class="header-title">Kurzy & Crypto</div>
+    <div class="live"><div class="dot"></div> LIVE</div>
+  </div>
+
+  <div id="content">
+    <div class="loading">
+      <div class="spinner"></div>
+      <div class="loading-text">Načítám data...</div>
+    </div>
+  </div>
+
+  <div class="updated">Aktualizováno: <span id="time">—</span></div>
+  <button class="refresh-btn" onclick="fetchAll()">↻ Aktualizovat</button>
+</div>
+
+<script>
+  const fmt = (n, dec = 3) => n?.toLocaleString('cs-CZ', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const fmtBig = (n) => Math.round(n).toLocaleString('cs-CZ');
+
+  async function fetchAll() {
+    try {
+      // USD + EUR kurzy
+      let usdCzk, eurCzk, btcUsd;
+
+      // USD + EUR kurzy z Frankfurter (100% CORS support)
+      const r1 = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=CZK');
+      const d1 = await r1.json();
+      usdCzk = d1.rates.CZK;
+
+      const r2 = await fetch('https://api.frankfurter.dev/v1/latest?base=EUR&symbols=CZK');
+      const d2 = await r2.json();
+      eurCzk = d2.rates.CZK;
+
+      // BTC z Kraken (podporuje CORS)
+      const r3 = await fetch('https://api.kraken.com/0/public/Ticker?pair=XBTUSD');
+      const d3 = await r3.json();
+      btcUsd = parseFloat(d3.result.XXBTZUSD.c[0]);
+
+      const btcCzk = btcUsd * usdCzk;
+
+      document.getElementById('content').innerHTML = `
+        <div class="label">1 USD =</div>
+        <div class="rate-row"><span class="rate-num">${fmt(usdCzk)}</span><span class="rate-unit">CZK</span></div>
+
+        <div class="label">1 EUR =</div>
+        <div class="rate-row"><span class="rate-num">${fmt(eurCzk)}</span><span class="rate-unit">CZK</span></div>
+
+        <div class="divider"></div>
+
+        <div class="btc-label">
+          <div class="btc-dot"></div>
+          <span class="btc-label-text">Bitcoin</span>
+        </div>
+
+        <div class="label">1 BTC =</div>
+        <div class="rate-row"><span class="btc-num">${fmtBig(btcUsd)}</span><span class="btc-unit">USD</span></div>
+
+        <div class="label">1 BTC =</div>
+        <div class="rate-row"><span class="btc-num">${fmtBig(btcCzk)}</span><span class="btc-unit">CZK</span></div>
+        <div class="btc-sub">≈ ${(btcCzk / 1000000).toFixed(2)} mil. Kč</div>
+
+        <div class="divider"></div>
+      `;
+
+      document.getElementById('time').textContent = new Date().toLocaleTimeString('cs-CZ');
+    } catch(e) {
+      document.getElementById('content').innerHTML = '<div class="error">⚠ Nepodařilo se načíst data</div>';
+    }
+  }
+
+  fetchAll();
+  setInterval(fetchAll, 60000);
+</script>
+</body>
+</html>
